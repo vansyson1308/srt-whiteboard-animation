@@ -16,7 +16,8 @@ SVG conventions (see docs/SVG_GUIDE.md):
       data-role="nhân vật chính"     narrative role (free text)
       data-color="fade|contour-wipe|brush|none"  colour pass for this group
       data-filler="1"                decoration drawn in a pause (no data-say)
-  * ``<text>`` inside a group is "hand-written" left to right
+  * ``<text>`` inside a group is hand-written letter by letter: the pen follows the skeleton of each glyph,
+    diacritics right after their letter (``--text-strokes sweep``: the old left-to-right pass per line)
   * a full-canvas ``<rect>`` directly under ``<svg>`` is taken as the paper colour
   * top-level shapes outside groups are collected into one element drawn first
 
@@ -174,6 +175,95 @@ def writing_stroke(box, sample: float) -> dict:
     return {"points": [[int(round(x)), int(round(y))] for x, y in zip(xs, ys)], "width": int(round(h * 1.25))}
 
 
+def _orient(pts: list[tuple[float, float]]) -> list[tuple[float, float]]:
+    """Write a stroke the way a hand would: start at its left end, or at its top end if it is mostly vertical."""
+    (ax, ay), (bx, by) = pts[0], pts[-1]
+    if abs(bx - ax) >= 0.6 * abs(by - ay):
+        return pts if ax <= bx else pts[::-1]
+    return pts if ay <= by else pts[::-1]
+
+
+def _order_glyph(strokes: list[list[tuple[float, float]]]) -> list[list[tuple[float, float]]]:
+    """Order the strokes of one glyph: start top-left, then always the nearest stroke end (flipped if needed)."""
+    left = [_orient(s) for s in strokes]
+    if not left:
+        return []
+    i0 = min(range(len(left)), key=lambda i: left[i][0][0] + 0.8 * left[i][0][1])
+    out = [left.pop(i0)]
+    while left:
+        ex, ey = out[-1][-1]
+        best, flip, bd = 0, False, float("inf")
+        for i, s in enumerate(left):
+            for f, (px, py) in ((False, s[0]), (True, s[-1])):
+                d = math.hypot(px - ex, py - ey)
+                if d < bd:
+                    best, flip, bd = i, f, d
+        s = left.pop(best)
+        out.append(s[::-1] if flip else s)
+    return out
+
+
+def glyph_strokes(alpha: np.ndarray, box, sample: float, min_coverage: float = 0.9) -> list[dict] | None:
+    """Pen strokes that follow the letters of one text line (skeleton of each glyph).
+
+    Glyphs are written left to right; a diacritic (Vietnamese dấu, dots) is written right after the letter it sits
+    on. Each stroke carries a width that covers the ink around its skeleton (2 × the largest distance to the edge).
+    Returns None when the strokes would reveal less than ``min_coverage`` of the line's ink, so the caller can fall
+    back to the left-to-right sweep (``writing_stroke``).
+    """
+    x0, y0, x1, y1 = box
+    x0, y0 = max(0, x0 - 2), max(0, y0 - 2)
+    x1, y1 = min(alpha.shape[1], x1 + 2), min(alpha.shape[0], y1 + 2)
+    m = (alpha[y0:y1, x0:x1] > 20).astype(np.uint8)
+    if not m.any():
+        return None
+    dist = cv2.distanceTransform(m, cv2.DIST_L2, 3)
+    n, lab, st, _ = cv2.connectedComponentsWithStats(m, connectivity=8)
+    line_h = max(4, int(st[1:, 3].max())) if n > 1 else 4
+    comps = [i for i in range(1, n) if st[i, 4] >= 2]
+    bases = [i for i in comps if st[i, 3] >= 0.45 * line_h]
+    if not bases:
+        bases = comps
+    marks: dict[int, list[int]] = {b: [] for b in bases}
+    for i in comps:
+        if i in marks:
+            continue
+        cx = st[i, 0] + st[i, 2] / 2
+        # the base letter whose horizontal span is closest to the mark's centre
+        b = min(bases, key=lambda j: max(0.0, st[j, 0] - cx, cx - (st[j, 0] + st[j, 2])) * 4
+                + abs((st[j, 0] + st[j, 2] / 2) - cx))
+        marks[b].append(i)
+    order = sorted(bases, key=lambda j: st[j, 0] + st[j, 2] / 2)
+    out: list[dict] = []
+    cover = np.zeros_like(m)
+    for b in order:
+        for i in [b] + sorted(marks[b], key=lambda j: st[j, 1]):
+            cx0, cy0, cw, ch = st[i, 0], st[i, 1], st[i, 2], st[i, 3]
+            cm = (lab[cy0:cy0 + ch, cx0:cx0 + cw] == i)
+            sk = sr._zhang_suen_skeleton(cm, max_iterations=80)
+            raw = sr.trace_8connected(sk, min_points=2)
+            strokes = [[(float(px + cx0), float(py + cy0)) for px, py in r] for r in raw]
+            if not strokes:   # a dot: one short stroke through its centre
+                ys, xs = np.nonzero(cm)
+                cx, cy = float(xs.mean() + cx0), float(ys.mean() + cy0)
+                strokes = [[(cx - 0.5, cy), (cx + 0.5, cy)]]
+            for s in _order_glyph(strokes):
+                r = max(float(dist[min(m.shape[0] - 1, int(round(py))), min(m.shape[1] - 1, int(round(px)))])
+                        for px, py in s)
+                w = max(2, int(math.ceil(2 * r + 2)))
+                pts = sr._resample_stroke_points(s, max(1.0, sample))
+                if len(pts) >= 3:
+                    pts = sr._chaikin_smooth(pts, iterations=1)
+                ip = [[int(round(px + x0)), int(round(py + y0))] for px, py in pts]
+                if len(ip) < 2:
+                    ip = ip * 2
+                cv2.polylines(cover, [np.asarray(ip, np.int32) - [x0, y0]], False, 1,
+                              thickness=w + 1, lineType=cv2.LINE_8)
+                out.append({"points": ip, "width": w})
+    covered = float((cover & m).sum()) / float(m.sum())
+    return out if covered >= min_coverage else None
+
+
 def vector_strokes(svg_text: str, group_id: str, sample: float) -> list[list[dict]]:
     """Sample every shape of the group along its outline (document order).
 
@@ -249,8 +339,11 @@ def _only_text(root: ET.Element, text_el: ET.Element) -> str:
     return ET.tostring(r, encoding="unicode")
 
 
+TEXT_STROKES = ("glyph", "sweep")
+
+
 def group_strokes(root: ET.Element, g: ET.Element, full_svg: str, W: int, H: int,
-                  sample: float) -> list[dict]:
+                  sample: float, text_mode: str = "glyph") -> list[dict]:
     """All pen strokes of a group in document order (shapes traced, text hand-written)."""
     per_shape = vector_strokes(full_svg, g.get("id"), sample)
     items = [c for c in g.iter() if _local(c.tag) in SHAPES or _local(c.tag) == "text"]
@@ -258,7 +351,11 @@ def group_strokes(root: ET.Element, g: ET.Element, full_svg: str, W: int, H: int
 
     def text_strokes(t: ET.Element) -> list[dict]:
         alpha = render_svg(_only_text(root, t), W, H, None)[:, :, 3]
-        return [writing_stroke(b, sample) for b in text_lines(alpha)]
+        out: list[dict] = []
+        for b in text_lines(alpha):
+            gs = glyph_strokes(alpha, b, sample) if text_mode == "glyph" else None
+            out += gs if gs else [writing_stroke(b, sample)]
+        return out
     if n_shapes != len(per_shape):  # unusual markup (<use>, ...): shapes first, then text
         out = [s for shp in per_shape for s in shp]
         for c in items:
@@ -281,7 +378,8 @@ def _stroke_len(s: dict) -> float:
 
 
 def build(svg_path: str | Path, out_dir: str | Path | None = None, width: int = 1920,
-          paper: str = "#F6F1E3", sample_px: float = 3.0, px_per_sec: float = 1100.0) -> tuple[Path, Path]:
+          paper: str = "#F6F1E3", sample_px: float = 3.0, px_per_sec: float = 1100.0,
+          text_mode: str = "glyph") -> tuple[Path, Path]:
     svg_path = Path(svg_path)
     out_dir = Path(out_dir) if out_dir else svg_path.parent
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -322,7 +420,7 @@ def build(svg_path: str | Path, out_dir: str | Path | None = None, width: int = 
         x0, y0, x1, y1 = bb
         x0, y0 = max(0, x0 - pad), max(0, y0 - pad)
         x1, y1 = min(W, x1 + pad), min(H, y1 + pad)
-        strokes = group_strokes(root, g, full_svg, W, H, sample_px)
+        strokes = group_strokes(root, g, full_svg, W, H, sample_px, text_mode)
         length = sum(_stroke_len(s) for s in strokes)
         dur = int(np.clip(length / px_per_sec * 1000, 900, 5000))
         label = g.get("data-label") or gid
@@ -372,8 +470,10 @@ def main(argv=None) -> int:
     p.add_argument("--width", type=int, default=1920, help="long edge in pixels")
     p.add_argument("--paper", default="#F6F1E3")
     p.add_argument("--sample-px", type=float, default=3.0)
+    p.add_argument("--text-strokes", default="glyph", choices=TEXT_STROKES,
+                   help="glyph: the pen follows each letter (default); sweep: one left-to-right pass per line")
     a = p.parse_args(argv)
-    png, ann = build(a.svg, a.out_dir, a.width, a.paper, a.sample_px)
+    png, ann = build(a.svg, a.out_dir, a.width, a.paper, a.sample_px, text_mode=a.text_strokes)
     data = json.loads(ann.read_text(encoding="utf-8"))
     for e in data["elements"]:
         print(f"  #{e['sequence']} {e['label']}: region={e['region']} strokes={len(e['strokes'])}")
