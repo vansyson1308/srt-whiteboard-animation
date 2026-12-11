@@ -175,8 +175,8 @@ def test_svg_scene_builds_strokes_and_masks(tmp_path):
     assert [e["id"] for e in ann["elements"]] == ["title", "sun", "sky", "person"]
     assert ann["elements"][1]["say"] == "mặt trời"
     title = ann["elements"][0]
-    assert title["strokes"][0]["width"] > 20        # text is hand-written first...
-    assert title["strokes"][1]["width"] < 10        # ...then the underline
+    assert len(title["strokes"]) > 20               # text is hand-written glyph by glyph...
+    assert title["strokes"][-1]["width"] < 6        # ...then the thin underline
     for e in ann["elements"]:
         for s in e["strokes"]:
             p = np.asarray(s["points"])
@@ -184,6 +184,44 @@ def test_svg_scene_builds_strokes_and_masks(tmp_path):
     import cv2
     labels = cv2.imread(str(tmp_path / ann["maskFile"]), cv2.IMREAD_GRAYSCALE)
     assert set(np.unique(labels)) >= {0, 1, 2, 3, 4}
+
+
+
+def test_svg_scene_sweep_mode_keeps_one_stroke_per_line(tmp_path):
+    _, annp = svg_scene.build(DEMO / "scenes" / "scene-01.svg", tmp_path, width=960, text_mode="sweep")
+    title = json.loads(annp.read_text(encoding="utf-8"))["elements"][0]
+    assert len(title["strokes"]) == 2
+    assert title["strokes"][0]["width"] > 20 and title["strokes"][1]["width"] < 10
+
+
+def _text_alpha(word: str, size: int = 120) -> np.ndarray:
+    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 200">'
+           f'<text x="40" y="150" font-size="{size}" fill="#000">{word}</text></svg>')
+    return svg_scene.render_svg(svg, 800, 200, None)[:, :, 3]
+
+
+def test_glyph_strokes_cover_the_ink_and_follow_reading_order():
+    import cv2
+    alpha = _text_alpha("bầu")
+    lines = svg_scene.text_lines(alpha)              # a small render may split off the mark
+    box = (min(b[0] for b in lines), min(b[1] for b in lines),
+           max(b[2] for b in lines), max(b[3] for b in lines))
+    strokes = svg_scene.glyph_strokes(alpha, box, 3.0)
+    assert strokes and len(strokes) >= 4             # b, a, the marks, u
+    ink = alpha > 20
+    drawn = np.zeros(ink.shape, np.uint8)
+    for s in strokes:
+        pts = np.round(np.asarray(s["points"])).astype(np.int32)
+        cv2.polylines(drawn, [pts], False, 1, int(s["width"]))
+    assert (drawn[ink] > 0).mean() >= 0.9
+    cx = [float(np.mean(np.asarray(s["points"])[:, 0])) for s in strokes]
+    top = [float(np.max(np.asarray(s["points"])[:, 1])) for s in strokes]
+    assert cx[0] == min(cx) and cx[-1] == max(cx)    # starts with "b", ends with "u"
+    x0, y0, x1, y1 = box
+    marks = [i for i, y in enumerate(top) if y < y0 + 0.4 * (y1 - y0)]
+    assert marks and max(marks) < len(strokes) - 1   # the diacritic comes before "u"
+    a_strokes = [i for i in range(len(strokes)) if i not in marks and cx[0] < cx[i] < cx[-1]]
+    assert a_strokes and min(marks) > min(a_strokes) # ...and right after its base "a"
 
 
 # ── audio ────────────────────────────────────────────────────

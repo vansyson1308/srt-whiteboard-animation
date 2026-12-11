@@ -40,7 +40,7 @@ Top tính năng giữ chân người xem (tổng hợp từ VideoScribe, Doodly,
 | 5 | Camera pan/zoom theo phần tử, lùi ra cuối cảnh | ✅ `camera: follow` |
 | 6 | Tô màu sau khi vẽ nét | ✅ contour-wipe / brush / fade |
 | 7 | Phụ đề karaoke trong vùng an toàn | ✅ |
-| 8 | Chữ viết tay từng nét | ✅ (quét trái→phải; chưa theo nét glyph) |
+| 8 | Chữ viết tay từng nét | ✅ theo skeleton glyph, dấu đi ngay sau chữ; quét trái→phải chỉ còn là đường lùi |
 | 9 | Âm thanh: tiếng bút (tuỳ chọn, mặc định tắt), nhạc ducking, -14 LUFS | ✅ (chưa có "whoosh" chuyển cảnh) |
 | 10 | Chuyển cảnh, không đứng yên > 2–3s | ✅ fade/slide, camera luôn chuyển động |
 
@@ -75,7 +75,7 @@ Với mục tiêu **tự dùng để làm kênh**, giá trị nằm ở: *chi ph
 
 ## 6. Lộ trình tiếp theo (ưu tiên giảm dần)
 
-1. **Chữ viết tay theo nét glyph** (skeleton của font Patrick Hand) thay vì quét trái→phải.
+1. ~~**Chữ viết tay theo nét glyph**~~ – đã làm (`svg_scene.glyph_strokes`).
 2. **Forced alignment WhisperX** cho giọng thu sẵn / OpenAI TTS → timestamp thật.
 3. **Thư viện icon SVG** (người, mũi tên, não, tiền, đồng hồ…) do agent tái sử dụng → nhất quán + nhanh.
 4. **Nhiều bàn tay** (trái/phải, màu da, bút dạ/phấn) + bảng đen/bảng kính.

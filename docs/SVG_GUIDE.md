@@ -20,7 +20,7 @@ Claude Code / Codex không cần API tạo ảnh: agent **tự viết SVG**, `sv
 - Mỗi `<g id="…">` **cấp cao nhất** = một phần tử vẽ.
 - `data-say` = cụm từ **nguyên văn trong lời thoại**. Phần tử bắt đầu được vẽ ngay trước khi cụm từ đó được đọc, nên các phần tử được vẽ **theo thứ tự cụm từ được nói** (phần tử không có `data-say` giữ thứ tự trong file). Phần tử đầu tiên bắt đầu không sớm hơn cụm từ của nó quá 1,5 giây.
 - `data-label` = tên dễ đọc (hiện trong preview/QA). `data-role` tuỳ chọn.
-- Bên trong nhóm, thứ tự các shape = thứ tự nét. Chữ `<text>` được "viết tay" từ trái sang phải.
+- Bên trong nhóm, thứ tự các shape = thứ tự nét. Chữ `<text>` được viết tay theo nét từng con chữ (khung xương của font, chữ rồi tới dấu), từ trái sang phải.
 - Không vẽ hình chữ nhật nền phủ toàn khung (nếu có, nó được dùng làm màu giấy và bị loại bỏ).
 - `data-filler="1"` = hình trang trí **không gắn với lời thoại** (bóng đèn, ngôi sao, mũi tên nhỏ, gạch chân phụ…). Không có `data-say`. Renderer tự vẽ nó vào khoảng nghỉ dài nhất mà lẽ ra bàn tay phải đứng chờ; nếu không có khoảng nghỉ đủ dài nó hiện dần ở cuối cảnh.
 - `data-color="none|fade|contour-wipe|brush"` = cách tô màu riêng cho nhóm. Chữ và nét không có mảng màu thì tự bỏ qua bước tô (tay không quét qua lại vô ích).

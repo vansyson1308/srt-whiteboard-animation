@@ -297,7 +297,8 @@ $PY scripts/voice_studio.py "Tên nhóm chỉ có bốn chữ: con ghét bố m�
 
 ## 7. Nét vẽ và đồng bộ
 
-- **Bút đi theo nét vector thật** của SVG; chữ được "viết tay" từ trái sang phải.
+- **Bút đi theo nét vector thật** của SVG.
+- **Chữ viết theo nét từng con chữ:** bút đi theo khung xương (skeleton) của font, chữ trước rồi tới dấu của chữ đó, từ trái sang phải. Dòng nào không tách được nét (hiếm) thì tự quay về kiểu quét trái→phải cũ. Muốn kiểu quét cho cả cảnh: `svg_scene.py <cảnh.svg> --text-strokes sweep`.
 - **Thứ tự vẽ là thứ tự được nói:**
   - Phần tử vẽ theo thứ tự cụm `data-say` xuất hiện trong lời thoại, không theo thứ tự trong file.
   - Phần tử đầu tiên bắt đầu không sớm hơn cụm từ của nó quá 1,5 s.
