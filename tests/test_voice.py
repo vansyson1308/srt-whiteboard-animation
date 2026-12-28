@@ -104,8 +104,8 @@ def test_breath_commas_and_lexicon():
     s = "Nghe thì vô lý nhưng toán học không nói dối trong khi trực giác của chúng ta thường xuyên đánh lừa ta"
     out = vs.insert_phrase_breaks(s)
     assert ", trong khi" in out and ", nhưng" not in out                   # only after a long clause
-    lex = vs.lexicon_entries({"GPT": "gi pi ti"})
-    assert vs.apply_lexicon("GPT và AI ở TP.HCM", lex) == "gi pi ti và ây ai ở Thành phố Hồ Chí Minh"
+    lex = vs.lexicon_entries({"GPT": "di pi ti"})
+    assert vs.apply_lexicon("GPT và AI ở TP.HCM", lex) == "di pi ti và ây ai ở Thành phố Hồ Chí Minh"
     assert vs.apply_lexicon("HTTP không đổi", lex) == "HTTP không đổi"      # whole tokens only
 
 
@@ -524,3 +524,13 @@ def test_foreign_words_weigh_by_syllables():
     gaps = [(b[0] - a[1], k) for k, (a, b) in enumerate(zip(iv, iv[1:]))]
     assert len(gaps) == 1                            # one pause only: after "amrita:", not inside "thuốc trường"
     assert abs(gaps[0][0] - 420) <= 40
+
+
+def test_terms_are_read_the_vietnamese_way():
+    from vi_terms import lexicon_for, spell
+    assert spell("VMLU") == "vi em eo iu"
+    assert spell("GLM-5.4") == "di eo em năm chấm bốn"
+    lex = vs.lexicon_entries(lexicon_for({"VAI-1.3": "vi ây ai một chấm ba"}))
+    assert vs.apply_lexicon("VAI-1.3 chạy trên GPU của NVIDIA", lex) == "vi ây ai một chấm ba chạy trên di pi iu của en vi đi ây"
+    # "gi" alone loses its vowel in the phonemizer: no respelling may use it as a syllable
+    assert not [k for k, v in lex if "gi" in v.lower().split()]

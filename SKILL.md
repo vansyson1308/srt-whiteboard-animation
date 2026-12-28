@@ -92,7 +92,17 @@ sys.exit(sb.build())
   $PY -c "from vieneu_utils.phonemize_text import phonemize_text_with_emotions as p; print(p('Sartre'))"
   ```
 
-  Chỉ thêm `lexicon` khi máy đọc sai, ví dụ `{"Sartre": "Xác tơ", "MBTI": "em bi ti ai"}`. Đừng phiên âm kiểu "Niu-tơn".
+  **Thuật ngữ và chữ viết tắt đọc theo cách người Việt hay đọc**, không nhại giọng Anh: VAI là "vi ây ai", NVIDIA là
+  "en vi đi ây", GPU là "di pi iu", token là "tô ken". Dùng từ điển chung, chỉ khai báo thêm phần riêng của dự án:
+
+  ```python
+  from vi_terms import lexicon_for, spell
+  LEXICON = lexicon_for({"VAI-1.3": "vi ây ai một chấm ba", "VMLU": spell("VMLU")})
+  ```
+
+  Trước khi thu giọng, chạy `$PY scripts/check_terms.py <dự án>/video.json`: cờ `EN` là máy còn đọc giọng Anh, `CỤT` là mất
+  nguyên âm. Bẫy đã gặp: "gi" đứng riêng bị đọc thành "z", nên chữ G viết là "di". Từ mới dùng được cho nhiều video thì thêm vào
+  `scripts/vi_terms.py`. Chữ trên màn hình và phụ đề vẫn giữ chính tả gốc.
 
 **Cảnh** (đọc [`docs/SVG_GUIDE.md`](docs/SVG_GUIDE.md)):
 
