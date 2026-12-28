@@ -21,7 +21,7 @@ Một thư mục dự án = một video. Mọi đường dẫn là tương đố
     "mood": null,                            // cảm xúc mặc định: fast | slow | climax | emotional | suspense | happy | neutral
     "expressiveness": 1.0,                   // độ đậm của điều tiết cảm xúc: 0 = đọc phẳng … 1 = mặc định … 2 = rất đậm
     "autoMood": true,                        // tự đọc cảm xúc từng câu từ nội dung (tag [cao trào]… luôn thắng)
-    "lexicon": {"GPT": "gi pi ti"},          // cách đọc từ viết tắt; tên tiếng Anh để nguyên (VieNeu tự đọc kiểu Anh)
+    "lexicon": {"GPT": "di pi ti"},          // cách đọc theo kiểu người Việt; từ điển chung: scripts/vi_terms.py
     "instructions": null,                    // gemini/openai: tự mô tả giọng điệu (thay cho style)
     "reference": null, "referenceText": null, "confirmAuthorizedVoice": false   // fish: clone giọng có sự đồng ý
   },

@@ -283,8 +283,10 @@ $PY scripts/voice_studio.py "Tên nhóm chỉ có bốn chữ: con ghét bố m�
 
 ### Phát âm
 
-- **Tên riêng nước ngoài:** viết đúng chính tả gốc (Einstein, Carl Jung…). VieNeu tự đọc kiểu Anh.
-- **`lexicon`:** chỉ thêm khi máy đọc sai, ví dụ `{"MBTI": "em bi ti ai", "Sartre": "Xác tơ"}`. Kiểm tra cách đọc:
+- **Tên riêng nước ngoài:** viết đúng chính tả gốc trong lời thoại; phụ đề giữ nguyên chữ gốc.
+- **Thuật ngữ, chữ viết tắt:** đọc theo cách người Việt hay đọc (NVIDIA là "en vi đi ây"). Từ điển chung ở `scripts/vi_terms.py`,
+  soát bằng `$PY scripts/check_terms.py <dự án>/video.json`.
+- **`lexicon`:** phần đọc riêng của dự án, ví dụ `{"MBTI": "em bi ti ai", "Sartre": "Xác tơ"}`. Kiểm tra cách đọc:
 
   ```bash
   $PY -c "from vieneu_utils.phonemize_text import phonemize_text_with_emotions as p; print(p('Sartre'))"

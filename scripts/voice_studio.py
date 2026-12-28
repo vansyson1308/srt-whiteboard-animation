@@ -742,7 +742,7 @@ VI_LEXICON: list[tuple[str, str]] = [
     ("GS.TS.", "giáo sư tiến sĩ"), ("PGS.TS.", "phó giáo sư tiến sĩ"), ("GS.", "giáo sư"),
     ("PGS.", "phó giáo sư"), ("TS.", "tiến sĩ"), ("ThS.", "thạc sĩ"), ("BS.", "bác sĩ"),
     ("TGĐ", "tổng giám đốc"), ("v.v.", "vân vân"), ("v.v", "vân vân"),
-    ("GDP", "gi đi pi"), ("CPI", "xi pi ai"), ("FDI", "ép đê i"), ("AI", "ây ai"),
+    ("GDP", "di đi pi"), ("CPI", "xi pi ai"), ("FDI", "ép đê i"), ("AI", "ây ai"),
     ("COVID-19", "Cô vít mười chín"), ("Covid-19", "Cô vít mười chín"), ("WTO", "vê kép tê ô"),
     ("ASEAN", "A-xê-an"),
 ]
@@ -800,7 +800,7 @@ def apply_lexicon(text: str, entries: list[tuple[str, str]]) -> str:
 
 
 def lexicon_entries(user: dict | list | None, lang: str = "vi", builtin: bool = True) -> list[tuple[str, str]]:
-    """User entries ({"GPT": "gi pi ti"} or [{"from","to"}]) first, then built-ins."""
+    """User entries ({"GPT": "di pi ti"} or [{"from","to"}]) first, then built-ins."""
     out: list[tuple[str, str]] = []
     if isinstance(user, dict):
         out += [(str(k), str(v)) for k, v in user.items()]
