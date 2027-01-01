@@ -222,7 +222,7 @@ $PY scripts/export_script.py projects/<slug>/video.json --notes projects/<slug>/
 | Giọng LLM | `"voice": {"engine": "gemini", "voice": "Sulafat"}` + `GEMINI_API_KEY` |
 | Nhạc của bạn | `"music": {"file": "music/bg.mp3", "volumeDb": -20}` |
 | Tên kênh trên bút | `$PY scripts/brand_hand.py "Tên Kênh" assets/my-hand.png` → `"render": {"hand": "../../assets/my-hand.png"}` |
-| Không có tay / không zoom | `"render": {"hand": false}` / `"render": {"camera": "none"}` |
+| Không có tay / zoom theo nét vẽ | `"render": {"hand": false}` / `"render": {"camera": "follow"}` (mặc định khung đứng yên, thấy trọn bảng; zoom sẽ cắt chữ ở mép) |
 
 Schema đầy đủ: [`docs/PROJECT_FORMAT.md`](docs/PROJECT_FORMAT.md).
 

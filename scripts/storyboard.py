@@ -50,7 +50,7 @@ _BASE = {
     "captions": {"enabled": True, "karaoke": True, "maxWords": 7},
     "music": {"generate": "calm", "volumeDb": -27, "duck": True, "duckDb": -8},
     "sfx": {"pen": False, "volumeDb": -25},      # pen scratch off by default; set "pen": True to bring it back
-    "render": {"camera": "follow", "cameraMaxZoom": 1.2},
+    "render": {"camera": "none"},                 # whole board always in view; "follow" zooms and crops text at the edges
     "transition": {"type": "fade", "ms": 400},
 }
 PRESETS = {

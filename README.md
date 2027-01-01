@@ -2,7 +2,7 @@
 
 Biến **một chủ đề, một kịch bản (kể cả rất dài), hoặc file SRT + giọng thu sẵn** thành video giải thích kiểu whiteboard:
 
-- một bàn tay cầm bút vẽ từng nét **đúng lúc lời thoại nhắc tới**, tô màu, camera bám theo chỗ đang vẽ;
+- một bàn tay cầm bút vẽ từng nét **đúng lúc lời thoại nhắc tới**, tô màu, khung hình luôn thấy trọn bảng;
 - giọng đọc tiếng Việt **có nhịp như người dẫn chương trình** (ngừng trước điểm nhấn, tách hai vế đối xứng, trình bày luận điểm từng ý);
 - phụ đề karaoke, nhạc nền tự tạo (tiếng bút sột soạt có sẵn nhưng mặc định tắt);
 - xuất **16:9 cho YouTube / truyền hình**, **9:16 cho TikTok/Shorts** và **1:1** từ cùng một dự án.
@@ -309,7 +309,7 @@ $PY scripts/voice_studio.py "Tên nhóm chỉ có bốn chữ: con ghét bố m�
 - **Nhịp chuyển cảnh:**
   - Cảnh kết thúc tối đa `tailMs + maxHoldMs` (700 + 500 ms) sau từ cuối cùng. Nét cuối nếu chậm sẽ được vẽ nhanh hơn một chút thay vì để giọng chờ.
   - `pauseBeforeMs` cho cảnh mở chương mới nghỉ dài hơn.
-- **Camera `follow`:** zoom mượt vào chỗ đang vẽ, lùi ra toàn cảnh ở cuối cảnh.
+- **Khung hình đứng yên** (`camera: none`, mặc định): luôn thấy trọn bảng. Muốn zoom vào chỗ đang vẽ rồi lùi ra cuối cảnh thì đặt `camera: follow`; khi zoom, chữ nằm ngoài vùng đang vẽ bị cắt ở mép.
 - **Bàn tay:** mặc định không có chữ. `brand_hand.py "Tên kênh"` in tên kênh lên bút.
 
 ---

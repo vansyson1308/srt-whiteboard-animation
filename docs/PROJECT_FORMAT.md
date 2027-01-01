@@ -33,7 +33,9 @@ Một thư mục dự án = một video. Mọi đường dẫn là tương đố
   "music":  { "file": "music/nhac-nen.mp3", "volumeDb": -20, "duck": true, "duckDb": -8 },
                                              // hoặc {"generate": "calm"|"bright"} = nhạc tự tạo, không bản quyền
   "sfx":    { "pen": false, "volumeDb": -23 },      // tiếng bút sột soạt khi vẽ: mặc định TẮT, đặt "pen": true để bật lại
-  "render": { "inkPath": "skeleton", "colorFill": "contour-wipe", "camera": "follow",
+  "render": { "inkPath": "skeleton", "colorFill": "contour-wipe",
+              "camera": "none",                     // none (mặc định): luôn thấy trọn bảng | follow: zoom theo nét vẽ,
+                                                    //   phần chữ ngoài vùng zoom sẽ bị cắt ở mép khung
               "cameraMaxZoom": 1.2, "paper": "#F6F1E3", "hand": null, "handHeightRatio": 0.42,
               "humanMotion": true,                  // nhịp tay người: chậm ở góc/cuối nét, dừng khi đặt/nhấc bút
               "penLift": 14,                        // px (ở 1080p) bàn tay nhấc lên khi di chuyển giữa các nét
