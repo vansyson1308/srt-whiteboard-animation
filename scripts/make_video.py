@@ -114,7 +114,7 @@ DEFAULTS = {
     "voice": {"engine": "vieneu", "voice": "Hải Đăng", "style": "natural", "rate": "+0%", "pitch": "+0Hz",
               "fx": "broadcast"},
     "captions": {"enabled": True, "karaoke": True, "maxWords": 6, "uppercase": False, "box": False},
-    "render": {"inkPath": "skeleton", "colorFill": "contour-wipe", "camera": "follow", "cameraMaxZoom": 1.2,
+    "render": {"inkPath": "skeleton", "colorFill": "contour-wipe", "camera": "none", "cameraMaxZoom": 1.2,
                "paper": "#F6F1E3", "hand": None, "handHeightRatio": 0.42, "humanMotion": True, "penLift": 14,
                "idleHand": "exit", "drawSpeed": 1100},
     "sync": {"leadMs": 250, "voiceDelayMs": 200, "minDrawMs": 900, "maxDrawMs": 4500, "tailMs": 700,

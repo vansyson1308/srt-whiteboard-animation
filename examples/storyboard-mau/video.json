@@ -23,8 +23,7 @@
     "volumeDb": -25
   },
   "render": {
-    "camera": "follow",
-    "cameraMaxZoom": 1.2
+    "camera": "none"
   },
   "transition": {
     "type": "fade",

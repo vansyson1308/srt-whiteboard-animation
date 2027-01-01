@@ -60,3 +60,12 @@ def test_scene_sheet_and_script_export(tmp_path):
     assert out.name == "kich-ban-vi-sao-can-ngu-du-giac.md"
     assert "0:00 Mở đầu" in md and "0:14 Phần 1: Não tự dọn rác" in md and "1:15" in md
     assert "**2.** `[0:14]` Câu trả lời nằm ở giấc ngủ sâu." in md
+
+
+def test_whole_board_stays_in_view_by_default():
+    """Zooming crops the text at the edges ("20 nghìn GB" became "0 nghìn GB"), so it is opt-in."""
+    import make_video
+    import storyboard
+
+    assert make_video.DEFAULTS["render"]["camera"] == "none"
+    assert storyboard._BASE["render"]["camera"] == "none"
